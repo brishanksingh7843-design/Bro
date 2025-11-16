@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Brothers Chat — Firebase</title>
+    <style>
+      body {
+        padding-top: 80px;
+        background-color: lightcyan;
+        font-family: Arial, sans-serif;
+      }
+      .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+        min-width: 700px;
+        background-color: green;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        z-index: 1000;
+      }
+      .acc {
+        height: 60px;
+        background-color: white;
+        width: 60px;
+        margin-left: 13px;
+        border-radius: 30px;
+        display: inline-block;
+      }
+      .accphoto {
+        height: 60px;
+        width: 60px;
+        border-radius: 30px;
+        object-fit: cover;
+      }
+      .accname {
+        display: inline;
+        color: white;
+        font-weight: 300;
+      }
+      .subtext {
+        font-size: 10px;
+      }
+      img {
+        height: 60px;
+        width: 60px;
+        display: inline;
+        object-fit: cover;
+      }
+      .video-call,
+      .voice-call,
+      .setting {
+        position: absolute;
+        display: inline-block;
+      }
+      .video-call:hover,
+      .voice-call:hover,
+      .setting:hover {
+        opacity: 75%;
+      }
+      .setting {
+        right: 0;
+      }
+      .voice-call {
+        right: 90px;
+      }
+      .video-call {
+        right: 190px;
+      }
+      .v {
+        height: 40px;
+        object-fit: contain;
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      h1:hover {
+        text-decoration: underline;
+      }
+      .starting {
+        padding: 15px;
+        margin-top: 20px;
+        background-color: lightpink;
+        display: inline-block;
+        max-width: 700px;
+        width: auto;
+        min-height: 50px;
+        border-radius: 30px;
+        word-wrap: break-word;
+        cursor: pointer;
+      }
+      #chat-area {
+        padding-bottom: 120px;
+        margin-top: 20px;
+      }
+      .text-input {
+        padding-left: 10px;
+        padding-right: 10px;
+        position: fixed;
+        bottom: 4px;
+        left: 3px;
+        right: 3px;
+        height: 50px;
+        font-size: 23px;
+        border: 1.5px solid;
+        border-radius: 8px;
+      }
+      .person-name {
+        position: absolute;
+        top: 0;
+        z-index: 1001;
+        left: 30%;
+        right: 30%;
+        color: white;
+        text-decoration: underline;
+        transition: all 1s;
+      }
+      .person-name:hover {
+        color: cyan;
+        text-decoration: none;
+      }
+      .meta {
+        position: fixed;
+        top: 75px;
+        right: 10px;
+        font-size: 12px;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="acc">
+        <a href="not_made.html"
+          ><img
+            class="accphoto"
+            src="pexels-shojol-15306503.jpg"
+            alt="account photo"
+        /></a>
+      </div>
+      <h2 class="accname">
+        Asmit Bhai & Brishank<br /><em class="subtext">online & offline</em>
+      </h2>
+      <h1 class="person-name">Don't Know</h1>
+      <div class="video-call">
+        <a
+          href="https://brishanksingh7843-design.github.io/RockPaper/"
+          target="_blank"
+          ><img src="video-icon.png" alt="video call"
+        /></a>
+      </div>
+      <div class="voice-call">
+        <a
+          href="https://brishanksingh7843-design.github.io/RockPaper/"
+          target="_blank"
+          ><img class="v" src="voice-logo.png" alt="voice call"
+        /></a>
+      </div>
+      <div class="setting">
+        <a
+          href="https://brishanksingh7843-design.github.io/RockPaper/"
+          target="_blank"
+          ><img src="setting-icon.png" alt="setting"
+        /></a>
+      </div>
+    </div>
+
+    <h1>Welcome!</h1>
+
+    <div id="chat-area">
+      <div class="starting">
+        <div class="chat-text-name">
+          <h2 style="color: white"><em>Brishank :-</em></h2>
+        </div>
+        <h2 class="chat-text">Hello Bro How are You!</h2>
+      </div>
+      <div></div>
+    </div>
+
+    <input
+      class="text-input"
+      placeholder="Text Here..."
+      oninput="person_check();"
+      onkeydown="checkEnter(event)"
+    />
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+      // ===== Your Firebase Config (already added) =====
+      const firebaseConfig = {
+        apiKey: "AIzaSyC2MZHGJeHKS19CLj-dzziv1NHA2cS26O4",
+        authDomain: "brishank-singh.firebaseapp.com",
+        projectId: "brishank-singh",
+        storageBucket: "brishank-singh.firebasestorage.app",
+        messagingSenderId: "690312781854",
+        appId: "1:690312781854:web:472f1008519bcfcbc54e0f",
+        measurementId: "G-15CSXTKGX4",
+        databaseURL: "https://brishank-singh-default-rtdb.firebaseio.com/",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      const chatRef = db.ref("chats");
+
+      function appendMessage(data) {
+        const msg = data.val ? data.val() : data;
+        const chatArea = document.querySelector("#chat-area");
+        const html = `
+        <div class="starting">
+          <div class="chat-text-name"><h2 style="color:white;"><em>${escapeHtml(
+            msg.name
+          )} :-</em></h2></div>
+          <h2 class="chat-text">${escapeHtml(msg.text)}</h2>
+        </div><div></div>`;
+        chatArea.insertAdjacentHTML("beforeend", html);
+        window.scrollTo({
+          top: document.body.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+
+      function escapeHtml(str) {
+        if (!str && str !== 0) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      chatRef.limitToLast(100).on("child_added", (snapshot) => {
+        appendMessage(snapshot);
+      });
+
+      function person_check() {
+        let inp = document.querySelector(".text-input");
+        if (inp.value === "@asmit") {
+          document.querySelector(".person-name").innerText = "Asmit";
+          inp.value = "";
+        } else if (inp.value === "@unknown") {
+          document.querySelector(".person-name").innerText = "Unknown";
+          inp.value = "";
+        } else if (inp.value === "@brishank") {
+          document.querySelector(".person-name").innerText = "Brishank";
+          inp.value = "";
+        } else if (inp.value === "!deletechat3647") {
+          let confirmDelete = confirm("Delete chat for everyone?");
+          if (confirmDelete) {
+            chatRef.remove().then(() => {
+              alert("Chat cleared");
+              document.querySelector("#chat-area").innerHTML = "";
+            });
+          } else {
+            inp.value = "";
+          }
+        }
+      }
+
+      function checkEnter(e) {
+        if (e.key === "Enter") {
+          let name =
+            document.querySelector(".person-name").innerText || "Unknown";
+          let input = document.querySelector(".text-input");
+          const txt = input.value.trim();
+          if (txt === "") return;
+
+          if (name === "Asmit" || name === "Brishank" || name === "Unknown") {
+            const msgObj = { name: name, text: txt, ts: Date.now() };
+            chatRef
+              .push(msgObj)
+              .then(() => {
+                input.value = "";
+              })
+              .catch((err) => {
+                alert("Error sending message");
+              });
+          } else {
+            alert("Please Login First");
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
